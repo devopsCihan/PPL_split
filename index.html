@@ -189,6 +189,7 @@
     .viewer-title { font-size: 1.08rem; font-weight: 700; }
     .viewer-muscle { font-size: 0.82rem; font-weight: 600; color: #374151; margin-top: 3px; }
     .viewer-cue { font-size: 0.86rem; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+    .viewer-path { font-size: 0.78rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
 
     .back-btn {
       appearance: none;
@@ -268,6 +269,7 @@
             <div class="viewer-title" id="viewer-title"></div>
             <div class="viewer-muscle" id="viewer-muscle"></div>
             <div class="viewer-cue" id="viewer-cue"></div>
+            <div class="viewer-path" id="viewer-path"></div>
           </div>
           <button class="back-btn" id="back-btn" type="button">Tabloya Dön</button>
         </div>
@@ -279,7 +281,7 @@
   </div>
 
   <script>
-    const BASE = "https://devopscihan.github.io/PPL_split/";
+    const CANDIDATE_DIRS = ["./", "./gifs/"];
 
     const DAYS = {
       "Push": [
@@ -321,4 +323,132 @@
       "Upper Opt.": [
         { name: "Incline Chest Press Machine", sets: "2 × 10–12", muscle: "Üst göğüs", cue: "Frekans seti; temiz form ve RIR 1–2 ile bitir.", gifs: [{ label: "GIF", file: "incline-chest-press.gif" }] },
         { name: "Lat Pulldown (Dar Nötr)", sets: "2 × 10–12", muscle: "Alt sırt / kanat", cue: "Dar nötr tutuşla dirsekleri aşağı-öne sür.", gifs: [{ label: "GIF", file: "lat-pulldown-close-neutral.gif" }] },
-        { name: "Seated Row Machine (Nötr)", sets: "2 × 10–12", muscle: "Sırt bütünlüğü", cue: "Avuç içleri birbirine bakacak şekilde kontrollü çek.", gifs: [{ label: "GIF", file:
+        { name: "Seated Row Machine (Nötr)", sets: "2 × 10–12", muscle: "Sırt bütünlüğü", cue: "Avuç içleri birbirine bakacak şekilde kontrollü çek.", gifs: [{ label: "GIF", file: "seated-row-machine-neutral.gif" }] },
+        { name: "Machine Lateral Raise", sets: "3 × 12–20", muscle: "Yan omuz", cue: "Haftalık yan omuz hacmini güvenli şekilde tamamla.", gifs: [{ label: "GIF", file: "machine-lateral-rise.gif" }] },
+        { name: "Standing Cable Fly", sets: "2 × 12–15", muscle: "Göğüs", cue: "Kabloların açısına göre göğüste esneme ve sıkıştırma kur.", gifs: [{ label: "GIF", file: "standing-cable-fly.gif" }] },
+        { name: "Hammer Curl", sets: "3 × 10–12", muscle: "Brachialis · Ön kol", cue: "Nötr tutuşla kol kalınlığını ve dirsek dengesini destekle.", gifs: [{ label: "GIF", file: "hammer-curl.gif" }] },
+        { name: "Overhead Cable Triceps Extension", sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Dirsekleri sabit tutarak tam uzama al.", gifs: [{ label: "GIF", file: "overhead-cable-triceps-extension.gif" }] },
+        {
+          name: "Hanging Knee Raise / Cable Crunch",
+          sets: "3 × 12–15",
+          muscle: "Karın",
+          cue: "Gövdeyi yuvarlayarak çalış; ivme kullanma.",
+          gifs: [
+            { label: "Hanging Knee Raise GIF", file: "hanging-knee-raise.gif" },
+            { label: "Cable Crunch GIF", file: "cable-crunch.gif" }
+          ]
+        }
+      ]
+    };
+
+    const dayNames = Object.keys(DAYS);
+    let currentDay = dayNames[0];
+
+    const tabsEl = document.getElementById("tabs");
+    const tbodyEl = document.getElementById("tbody");
+    const tableViewEl = document.getElementById("table-view");
+    const viewerEl = document.getElementById("viewer");
+    const viewerTitleEl = document.getElementById("viewer-title");
+    const viewerMuscleEl = document.getElementById("viewer-muscle");
+    const viewerCueEl = document.getElementById("viewer-cue");
+    const viewerPathEl = document.getElementById("viewer-path");
+    const viewerImgEl = document.getElementById("viewer-img");
+    const backBtnEl = document.getElementById("back-btn");
+
+    function openGif(item, gif) {
+      tableViewEl.style.display = "none";
+      viewerTitleEl.textContent = `${item.name} · ${gif.label} · ${item.sets}`;
+      viewerMuscleEl.textContent = item.muscle;
+      viewerCueEl.textContent = item.cue;
+
+      let dirIndex = 0;
+      const tryNextPath = () => {
+        if (dirIndex >= CANDIDATE_DIRS.length) {
+          viewerPathEl.textContent = `GIF bulunamadı: ${gif.file} (kök ve gifs/ denendi)`;
+          viewerImgEl.removeAttribute("src");
+          return;
+        }
+        const path = CANDIDATE_DIRS[dirIndex] + gif.file;
+        dirIndex += 1;
+        viewerPathEl.textContent = `Kaynak: ${path}`;
+        viewerImgEl.src = path;
+      };
+
+      viewerImgEl.onerror = tryNextPath;
+      viewerImgEl.alt = `${item.name} - ${gif.label}`;
+      viewerEl.classList.add("open");
+      tryNextPath();
+    }
+
+    function closeGif() {
+      viewerEl.classList.remove("open");
+      viewerImgEl.onerror = null;
+      viewerImgEl.removeAttribute("src");
+      viewerPathEl.textContent = "";
+      tableViewEl.style.display = "block";
+    }
+
+    function render() {
+      tabsEl.innerHTML = "";
+      dayNames.forEach((day) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (day === currentDay ? " active" : "");
+        btn.textContent = day;
+        btn.addEventListener("click", () => {
+          currentDay = day;
+          closeGif();
+          render();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      tbodyEl.innerHTML = "";
+      DAYS[currentDay].forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.className = "row";
+
+        const tdMain = document.createElement("td");
+
+        const title = document.createElement("div");
+        title.className = "move-title";
+        title.textContent = item.name;
+
+        const linksWrap = document.createElement("div");
+        linksWrap.className = "gif-links";
+        item.gifs.forEach((gif) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gif-link";
+          btn.textContent = gif.label;
+          btn.addEventListener("click", () => openGif(item, gif));
+          linksWrap.appendChild(btn);
+        });
+
+        const muscle = document.createElement("div");
+        muscle.className = "muscle";
+        muscle.textContent = item.muscle;
+
+        const cue = document.createElement("div");
+        cue.className = "cue";
+        cue.textContent = item.cue;
+
+        tdMain.append(title, linksWrap, muscle, cue);
+
+        const tdSets = document.createElement("td");
+        tdSets.className = "sets-col";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.sets;
+        tdSets.appendChild(badge);
+
+        tr.append(tdMain, tdSets);
+        tbodyEl.appendChild(tr);
+      });
+    }
+
+    backBtnEl.addEventListener("click", closeGif);
+    render();
+  </script>
+</body>
+</html>
