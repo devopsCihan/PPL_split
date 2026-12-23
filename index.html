@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPL + Upper Optimisation (8–10 Hafta)</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #5b6472;
+      --line: #e5e7eb;
+      --accent: #111827;
+      --tag-bg: #f1f5f9;
+      --tag-ink: #334155;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { max-width: 820px; margin: 0 auto; }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(17, 24, 39, 0.04);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      text-align: left;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: #fafafa;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    thead th:last-child { text-align: right; width: 145px; }
+
+    tbody tr.row:hover { background: #fafafa; }
+
+    tbody td {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tbody tr.row:last-child td { border-bottom: none; }
+
+    .move-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(17, 24, 39, 0.25);
+      text-underline-offset: 4px;
+    }
+
+    .move-btn:hover { text-decoration-color: var(--ink); }
+
+    .muscle {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .cue {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sets-col {
+      text-align: right;
+      white-space: nowrap;
+      padding-top: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--tag-ink);
+      background: var(--tag-bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .viewer { display: none; padding: 18px; }
+    .viewer.open { display: block; }
+
+    .viewer-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .viewer-title { font-size: 1.08rem; font-weight: 700; }
+    .viewer-muscle { font-size: 0.82rem; font-weight: 600; color: #374151; margin-top: 3px; }
+    .viewer-cue { font-size: 0.86rem; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+    .back-btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 250px;
+    }
+
+    .stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .header { padding: 15px; }
+      thead th, tbody td { padding: 13px 14px; }
+      thead th:last-child { width: 108px; }
+      .badge { font-size: 0.76rem; padding: 4px 8px; }
+      .viewer-bar { flex-direction: column; align-items: stretch; }
+      .back-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>PPL + Upper Optimisation</h1>
+      <p>8–10 haftalık hipertrofi döngüsü · RIR 1–2 · Ağır bileşiklerde 2–3 dk, izole/kablo/karında 60–90 sn dinlenme. Hareket adına dokunarak GIF'i açabilirsin.</p>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="panel">
+      <div id="table-view">
+        <table>
+          <thead>
+            <tr>
+              <th>Hareket &amp; Form Notu</th>
+              <th>Set / Tekrar</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <div class="viewer-bar">
+          <div>
+            <div class="viewer-title" id="viewer-title"></div>
+            <div class="viewer-muscle" id="viewer-muscle"></div>
+            <div class="viewer-cue" id="viewer-cue"></div>
+          </div>
+          <button class="back-btn" id="back-btn" type="button">Tabloya Dön</button>
+        </div>
+        <div class="stage">
+          <img id="viewer-img" src="" alt="" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE = "https://devopscihan.github.io/ppl/";
+
+    const DAYS = {
+      "Push": [
+        { name: "Incline Chest Press Machine", sets: "3 × 8–12", muscle: "Üst göğüs · Ön omuz", cue: "Kürek kemiklerini geride sabitle; üst göğüs hattında kontrollü it.", file: "incline-chest-press.gif" },
+        { name: "Flat Dumbbell Press", sets: "3 × 8–12", muscle: "Göğüs · Triceps", cue: "Altta esnemeyi koru, üstte dambılları çarpıştırmadan sık.", file: "flat-dumbbell-press.gif" },
+        { name: "Shoulder Press Machine", sets: "2 × 8–12", muscle: "Omuz · Triceps", cue: "Kaburgaları öne açmadan it; tepe noktada boynu sıkıştırma.", file: "shoulder-press-machine.gif" },
+        { name: "Machine Lateral Raise", sets: "4 × 12–20", muscle: "Yan omuz", cue: "Dirsek hattını koruyarak aç; üst trapezi aşırı devreye sokma.", file: "machine-lateral-rise.gif" },
+        { name: "Pec Deck", sets: "2 × 12–15", muscle: "Göğüs (iç/orta)", cue: "Omuz kapsülünü zorlamadan kolları göğüs önünde buluştur.", file: "pec-deck.gif" },
+        { name: "Cable Triceps Pushdown", sets: "3 × 10–15", muscle: "Triceps (dış/iç baş)", cue: "Dirsekleri gövde yanında kilitle; sadece ön kolu aşağı uzat.", file: "cable-triceps-pushdown.gif" },
+        { name: "Overhead Cable Triceps Extension", sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Kollar baş üstündeyken esnemeyi hisset, dirsekleri dışa kaçırma.", file: "overhead-cable-triceps-extension.gif" }
+      ],
+      "Pull": [
+        { name: "Lat Pulldown (Geniş Üstten)", sets: "3 × 8–12", muscle: "Sırt (genişlik)", cue: "Geniş üstten tutuş; belden yaylanmadan dirsekleri aşağı çek.", file: "lat-pulldown-wide-grip.gif" },
+        { name: "Seated Cable Row (Dar Nötr)", sets: "3 × 8–12", muscle: "Orta sırt", cue: "Dar nötr V-bar; kürek kemiklerini birbirine yaklaştırarak bitir.", file: "seated-cable-row-close-neutral.gif" },
+        { name: "Chest Supported Row", sets: "2 × 10–12", muscle: "Sırt kalınlığı", cue: "Göğüs pedinden ayrılmadan çek; momentumu sıfırla.", file: "chest-supported-row.gif" },
+        { name: "Reverse Pec Deck", sets: "3 × 12–20", muscle: "Arka omuz", cue: "Ellerle değil dirseklerle geriye aç; omuzları yukarı çekme.", file: "reverse-pec-deck.gif" },
+        { name: "Incline Dumbbell Curl", sets: "3 × 8–12", muscle: "Biceps (uzun baş)", cue: "Dirsekleri geride tutarak esnet; öne sallayarak kaldırma.", file: "incline-dumbbell-curl.gif" },
+        { name: "Preacher Curl / Cable Curl", sets: "2 × 10–15", muscle: "Biceps", cue: "Sehpada tam açılmadan önce dur, tepe noktada sıkıştır.", file: "preacher-curl.gif" },
+        { name: "Hanging Knee Raise", sets: "3 × 12–15", muscle: "Alt karın · Core", cue: "Sallanmadan kalçayı yukarı yuvarla; kontrollü indir.", file: "hanging-knee-raise.gif" }
+      ],
+      "Legs": [
+        { name: "Hack Squat", sets: "3 × 6–10", muscle: "Ön bacak · Kalça", cue: "Belin pedden kalkmadığı derinlikte kal; topuktan it.", file: "hack-squat.gif" },
+        { name: "Barbell Romanian Deadlift", sets: "3 × 8–10", muscle: "Arka bacak · Kalça", cue: "Kalçayı geriye iterek esnemeyi al; sırt düzlüğünü koru.", file: "barbell-romanian-deadlift.gif" },
+        { name: "Leg Press", sets: "3 × 10–12", muscle: "Quadriceps · Kalça", cue: "Dizleri sert kilitlemeden akıcı tempoda çalış.", file: "leg-press.gif" },
+        { name: "Standing Leg Curl", sets: "3 × 10–15 / bacak", muscle: "Arka bacak", cue: "Kalçayı sabit tutup tek eklem diz fleksiyonu yap.", file: "standing-leg-curl.gif" },
+        { name: "Leg Extension", sets: "2 × 12–15", muscle: "Ön bacak", cue: "Tepe noktada 1 sn tut; eksantrikte acele etme.", file: "leg-extension.gif" },
+        { name: "Leg Press Calf Raise", sets: "4 × 10–15", muscle: "Baldır", cue: "En altta esne, yukarıda tam kasılma al.", file: "leg-press-calf-raise.gif" },
+        { name: "Cable Crunch / Ab Crunch", sets: "3 × 12–15", muscle: "Karın", cue: "Kalçadan katlanmak yerine kaburgaları leğen kemiğine çek.", file: "cable-crunch.gif" }
+      ],
+      "Upper Opt.": [
+        { name: "Incline Chest Press Machine", sets: "2 × 10–12", muscle: "Üst göğüs", cue: "Frekans seti; temiz form ve RIR 1–2 ile bitir.", file: "incline-chest-press.gif" },
+        { name: "Lat Pulldown (Dar Nötr)", sets: "2 × 10–12", muscle: "Alt sırt / kanat", cue: "Dar nötr tutuşla dirsekleri aşağı-öne sür.", file: "lat-pulldown-close-neutral.gif" },
+        { name: "Seated Row Machine (Nötr)", sets: "2 × 10–12", muscle: "Sırt bütünlüğü", cue: "Avuç içleri birbirine bakacak şekilde kontrollü çek.", file: "seated-row-machine-neutral.gif" },
+        { name: "Machine Lateral Raise", sets: "3 × 12–20", muscle: "Yan omuz", cue: "Haftalık yan omuz hacmini güvenli şekilde tamamla.", file: "machine-lateral-rise.gif" },
+        { name: "Standing Cable Fly", sets: "2 × 12–15", muscle: "Göğüs", cue: "Kabloların açısına göre göğüste esneme ve sıkıştırma kur.", file: "standing-cable-fly.gif" },
+        { name: "Hammer Curl", sets: "3 × 10–12", muscle: "Brachialis · Ön kol", cue: "Nötr tutuşla kol kalınlığını ve dirsek dengesini destekle.", file: "hammer-curl.gif" },
+        { name: "Overhead Cable Triceps Extension", sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Dirsekleri sabit tutarak tam uzama al.", file: "overhead-cable-triceps-extension.gif" },
+        { name: "Hanging Knee Raise / Cable Crunch", sets: "3 × 12–15", muscle: "Karın", cue: "Gövdeyi yuvarlayarak çalış; ivme kullanma.", file: "cable-crunch.gif" }
+      ]
+    };
+
+    const dayNames = Object.keys(DAYS);
+    let currentDay = dayNames[0];
+
+    const tabsEl = document.getElementById("tabs");
+    const tbodyEl = document.getElementById("tbody");
+    const tableViewEl = document.getElementById("table-view");
+    const viewerEl = document.getElementById("viewer");
+    const viewerTitleEl = document.getElementById("viewer-title");
+    const viewerMuscleEl = document.getElementById("viewer-muscle");
+    const viewerCueEl = document.getElementById("viewer-cue");
+    const viewerImgEl = document.getElementById("viewer-img");
+    const backBtnEl = document.getElementById("back-btn");
+
+    function openGif(item) {
+      tableViewEl.style.display = "none";
+      viewerTitleEl.textContent = `${item.name} · ${item.sets}`;
+      viewerMuscleEl.textContent = item.muscle;
+      viewerCueEl.textContent = item.cue;
+      viewerImgEl.src = BASE + item.file;
+      viewerImgEl.alt = item.name;
+      viewerEl.classList.add("open");
+    }
+
+    function closeGif() {
+      viewerEl.classList.remove("open");
+      viewerImgEl.src = "";
+      tableViewEl.style.display = "block";
+    }
+
+    function render() {
+      tabsEl.innerHTML = "";
+      dayNames.forEach((day) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (day === currentDay ? " active" : "");
+        btn.textContent = day;
+        btn.onclick = () => { currentDay = day; closeGif(); render(); };
+        tabsEl.appendChild(btn);
+      });
+
+      tbodyEl.innerHTML = "";
+      DAYS[currentDay].forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.className = "row";
+
+        const tdMain = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "move-btn";
+        btn.textContent = item.name;
+        btn.onclick = () => openGif(item);
+
+        const muscle = document.createElement("div");
+        muscle.className = "muscle";
+        muscle.textContent = item.muscle;
+
+        const cue = document.createElement("div");
+        cue.className = "cue";
+        cue.textContent = item.cue;
+
+        tdMain.append(btn, muscle, cue);
+
+        const tdSets = document.createElement("td");
+        tdSets.className = "sets-col";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.sets;
+        tdSets.appendChild(badge);
+
+        tr.append(tdMain, tdSets);
+        tbodyEl.appendChild(tr);
+      });
+    }
+
+    backBtnEl.onclick = closeGif;
+    render();
+  </script>
+</body>
+</html>
