@@ -189,7 +189,6 @@
     .viewer-title { font-size: 1.08rem; font-weight: 700; }
     .viewer-muscle { font-size: 0.82rem; font-weight: 600; color: #374151; margin-top: 3px; }
     .viewer-cue { font-size: 0.86rem; color: var(--muted); margin-top: 5px; line-height: 1.5; }
-    .viewer-path { font-size: 0.78rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
 
     .back-btn {
       appearance: none;
@@ -269,7 +268,6 @@
             <div class="viewer-title" id="viewer-title"></div>
             <div class="viewer-muscle" id="viewer-muscle"></div>
             <div class="viewer-cue" id="viewer-cue"></div>
-            <div class="viewer-path" id="viewer-path"></div>
           </div>
           <button class="back-btn" id="back-btn" type="button">Tabloya Dön</button>
         </div>
@@ -282,6 +280,7 @@
 
   <script>
     const CANDIDATE_DIRS = ["./", "./gifs/"];
+    const GIF_VER = "2";
 
     const DAYS = {
       "Push": [
@@ -349,7 +348,6 @@
     const viewerTitleEl = document.getElementById("viewer-title");
     const viewerMuscleEl = document.getElementById("viewer-muscle");
     const viewerCueEl = document.getElementById("viewer-cue");
-    const viewerPathEl = document.getElementById("viewer-path");
     const viewerImgEl = document.getElementById("viewer-img");
     const backBtnEl = document.getElementById("back-btn");
 
@@ -362,13 +360,12 @@
       let dirIndex = 0;
       const tryNextPath = () => {
         if (dirIndex >= CANDIDATE_DIRS.length) {
-          viewerPathEl.textContent = `GIF bulunamadı: ${part.file} (kök ve gifs/ denendi)`;
+          console.warn(`GIF bulunamadı: ${part.file}`);
           viewerImgEl.removeAttribute("src");
           return;
         }
-        const path = CANDIDATE_DIRS[dirIndex] + part.file;
+        const path = `${CANDIDATE_DIRS[dirIndex]}${part.file}?v=${GIF_VER}`;
         dirIndex += 1;
-        viewerPathEl.textContent = `Kaynak: ${path}`;
         viewerImgEl.src = path;
       };
 
@@ -382,7 +379,6 @@
       viewerEl.classList.remove("open");
       viewerImgEl.onerror = null;
       viewerImgEl.removeAttribute("src");
-      viewerPathEl.textContent = "";
       tableViewEl.style.display = "block";
     }
 
