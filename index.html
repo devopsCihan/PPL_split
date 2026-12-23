@@ -115,36 +115,36 @@
       font-size: 0.98rem;
       font-weight: 700;
       color: var(--ink);
+      line-height: 1.35;
     }
 
-    .gif-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .gif-link {
+    .move-link {
       appearance: none;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 3px 9px;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
       font: inherit;
-      font-size: 0.77rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
       cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(17, 24, 39, 0.3);
+      text-underline-offset: 4px;
     }
 
-    .gif-link:hover {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
+    .move-link:hover {
+      text-decoration-color: var(--ink);
+    }
+
+    .sep {
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0 4px;
     }
 
     .muscle {
-      margin-top: 7px;
+      margin-top: 6px;
       font-size: 0.78rem;
       font-weight: 600;
       color: #374151;
@@ -245,7 +245,7 @@
   <div class="app">
     <div class="header">
       <h1>PPL + Upper Optimisation</h1>
-      <p>8–10 haftalık hipertrofi döngüsü · RIR 1–2 · Ağır bileşiklerde 2–3 dk, izole/kablo/karında 60–90 sn dinlenme. GIF butonlarına dokunarak hareketi açabilirsin.</p>
+      <p>8–10 haftalık hipertrofi döngüsü · RIR 1–2 · Ağır bileşiklerde 2–3 dk, izole/kablo/karında 60–90 sn dinlenme. Hareket adına dokunarak GIF'i açabilirsin.</p>
     </div>
 
     <div class="tabs" id="tabs"></div>
@@ -285,57 +285,55 @@
 
     const DAYS = {
       "Push": [
-        { name: "Incline Chest Press Machine", sets: "3 × 8–12", muscle: "Üst göğüs · Ön omuz", cue: "Kürek kemiklerini geride sabitle; üst göğüs hattında kontrollü it.", gifs: [{ label: "GIF", file: "incline-chest-press.gif" }] },
-        { name: "Flat Dumbbell Press", sets: "3 × 8–12", muscle: "Göğüs · Triceps", cue: "Altta esnemeyi koru, üstte dambılları çarpıştırmadan sık.", gifs: [{ label: "GIF", file: "flat-dumbbell-press.gif" }] },
-        { name: "Shoulder Press Machine", sets: "2 × 8–12", muscle: "Omuz · Triceps", cue: "Kaburgaları öne açmadan it; tepe noktada boynu sıkıştırma.", gifs: [{ label: "GIF", file: "shoulder-press-machine.gif" }] },
-        { name: "Machine Lateral Raise", sets: "4 × 12–20", muscle: "Yan omuz", cue: "Dirsek hattını koruyarak aç; üst trapezi aşırı devreye sokma.", gifs: [{ label: "GIF", file: "machine-lateral-rise.gif" }] },
-        { name: "Pec Deck", sets: "2 × 12–15", muscle: "Göğüs (iç/orta)", cue: "Omuz kapsülünü zorlamadan kolları göğüs önünde buluştur.", gifs: [{ label: "GIF", file: "pec-deck.gif" }] },
-        { name: "Cable Triceps Pushdown", sets: "3 × 10–15", muscle: "Triceps (dış/iç baş)", cue: "Dirsekleri gövde yanında kilitle; sadece ön kolu aşağı uzat.", gifs: [{ label: "GIF", file: "cable-triceps-pushdown.gif" }] },
-        { name: "Overhead Cable Triceps Extension", sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Kollar baş üstündeyken esnemeyi hisset, dirsekleri dışa kaçırma.", gifs: [{ label: "GIF", file: "overhead-cable-triceps-extension.gif" }] }
+        { sets: "3 × 8–12", muscle: "Üst göğüs · Ön omuz", cue: "Kürek kemiklerini geride sabitle; üst göğüs hattında kontrollü it.", parts: [{ label: "Incline Chest Press Machine", file: "incline-chest-press.gif" }] },
+        { sets: "3 × 8–12", muscle: "Göğüs · Triceps", cue: "Altta esnemeyi koru, üstte dambılları çarpıştırmadan sık.", parts: [{ label: "Flat Dumbbell Press", file: "flat-dumbbell-press.gif" }] },
+        { sets: "2 × 8–12", muscle: "Omuz · Triceps", cue: "Kaburgaları öne açmadan it; tepe noktada boynu sıkıştırma.", parts: [{ label: "Shoulder Press Machine", file: "shoulder-press-machine.gif" }] },
+        { sets: "4 × 12–20", muscle: "Yan omuz", cue: "Dirsek hattını koruyarak aç; üst trapezi aşırı devreye sokma.", parts: [{ label: "Machine Lateral Raise", file: "machine-lateral-rise.gif" }] },
+        { sets: "2 × 12–15", muscle: "Göğüs (iç/orta)", cue: "Omuz kapsülünü zorlamadan kolları göğüs önünde buluştur.", parts: [{ label: "Pec Deck", file: "pec-deck.gif" }] },
+        { sets: "3 × 10–15", muscle: "Triceps (dış/iç baş)", cue: "Dirsekleri gövde yanında kilitle; sadece ön kolu aşağı uzat.", parts: [{ label: "Cable Triceps Pushdown", file: "cable-triceps-pushdown.gif" }] },
+        { sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Kollar baş üstündeyken esnemeyi hisset, dirsekleri dışa kaçırma.", parts: [{ label: "Overhead Cable Triceps Extension", file: "overhead-cable-triceps-extension.gif" }] }
       ],
       "Pull": [
-        { name: "Lat Pulldown (Geniş Üstten)", sets: "3 × 8–12", muscle: "Sırt (genişlik)", cue: "Geniş üstten tutuş; belden yaylanmadan dirsekleri aşağı çek.", gifs: [{ label: "GIF", file: "lat-pulldown-wide-grip.gif" }] },
-        { name: "Seated Cable Row (Dar Nötr)", sets: "3 × 8–12", muscle: "Orta sırt", cue: "Dar nötr V-bar; kürek kemiklerini birbirine yaklaştırarak bitir.", gifs: [{ label: "GIF", file: "seated-cable-row-close-neutral.gif" }] },
-        { name: "Chest Supported Row", sets: "2 × 10–12", muscle: "Sırt kalınlığı", cue: "Göğüs pedinden ayrılmadan çek; momentumu sıfırla.", gifs: [{ label: "GIF", file: "chest-supported-row.gif" }] },
-        { name: "Reverse Pec Deck", sets: "3 × 12–20", muscle: "Arka omuz", cue: "Ellerle değil dirseklerle geriye aç; omuzları yukarı çekme.", gifs: [{ label: "GIF", file: "reverse-pec-deck.gif" }] },
-        { name: "Incline Dumbbell Curl", sets: "3 × 8–12", muscle: "Biceps (uzun baş)", cue: "Dirsekleri geride tutarak esnet; öne sallayarak kaldırma.", gifs: [{ label: "GIF", file: "incline-dumbbell-curl.gif" }] },
-        { name: "Preacher Curl / Cable Curl", sets: "2 × 10–15", muscle: "Biceps", cue: "Sehpada tam açılmadan önce dur, tepe noktada sıkıştır.", gifs: [{ label: "Preacher Curl GIF", file: "preacher-curl.gif" }] },
-        { name: "Hanging Knee Raise", sets: "3 × 12–15", muscle: "Alt karın · Core", cue: "Sallanmadan kalçayı yukarı yuvarla; kontrollü indir.", gifs: [{ label: "GIF", file: "hanging-knee-raise.gif" }] }
+        { sets: "3 × 8–12", muscle: "Sırt (genişlik)", cue: "Geniş üstten tutuş; belden yaylanmadan dirsekleri aşağı çek.", parts: [{ label: "Lat Pulldown (Geniş Üstten)", file: "lat-pulldown-wide-grip.gif" }] },
+        { sets: "3 × 8–12", muscle: "Orta sırt", cue: "Dar nötr V-bar; kürek kemiklerini birbirine yaklaştırarak bitir.", parts: [{ label: "Seated Cable Row (Dar Nötr)", file: "seated-cable-row-close-neutral.gif" }] },
+        { sets: "2 × 10–12", muscle: "Sırt kalınlığı", cue: "Göğüs pedinden ayrılmadan çek; momentumu sıfırla.", parts: [{ label: "Chest Supported Row", file: "chest-supported-row.gif" }] },
+        { sets: "3 × 12–20", muscle: "Arka omuz", cue: "Ellerle değil dirseklerle geriye aç; omuzları yukarı çekme.", parts: [{ label: "Reverse Pec Deck", file: "reverse-pec-deck.gif" }] },
+        { sets: "3 × 8–12", muscle: "Biceps (uzun baş)", cue: "Dirsekleri geride tutarak esnet; öne sallayarak kaldırma.", parts: [{ label: "Incline Dumbbell Curl", file: "incline-dumbbell-curl.gif" }] },
+        { sets: "2 × 10–15", muscle: "Biceps", cue: "Sehpada tam açılmadan önce dur, tepe noktada sıkıştır.", parts: [{ label: "Preacher Curl / Cable Curl", file: "preacher-curl.gif" }] },
+        { sets: "3 × 12–15", muscle: "Alt karın · Core", cue: "Sallanmadan kalçayı yukarı yuvarla; kontrollü indir.", parts: [{ label: "Hanging Knee Raise", file: "hanging-knee-raise.gif" }] }
       ],
       "Legs": [
-        { name: "Hack Squat", sets: "3 × 6–10", muscle: "Ön bacak · Kalça", cue: "Belin pedden kalkmadığı derinlikte kal; topuktan it.", gifs: [{ label: "GIF", file: "hack-squat.gif" }] },
-        { name: "Barbell Romanian Deadlift", sets: "3 × 8–10", muscle: "Arka bacak · Kalça", cue: "Kalçayı geriye iterek esnemeyi al; sırt düzlüğünü koru.", gifs: [{ label: "GIF", file: "barbell-romanian-deadlift.gif" }] },
-        { name: "Leg Press", sets: "3 × 10–12", muscle: "Quadriceps · Kalça", cue: "Dizleri sert kilitlemeden akıcı tempoda çalış.", gifs: [{ label: "GIF", file: "leg-press.gif" }] },
-        { name: "Standing Leg Curl", sets: "3 × 10–15 / bacak", muscle: "Arka bacak", cue: "Kalçayı sabit tutup tek eklem diz fleksiyonu yap.", gifs: [{ label: "GIF", file: "standing-leg-curl.gif" }] },
-        { name: "Leg Extension", sets: "2 × 12–15", muscle: "Ön bacak", cue: "Tepe noktada 1 sn tut; eksantrikte acele etme.", gifs: [{ label: "GIF", file: "leg-extension.gif" }] },
-        { name: "Leg Press Calf Raise", sets: "4 × 10–15", muscle: "Baldır", cue: "En altta esne, yukarıda tam kasılma al.", gifs: [{ label: "GIF", file: "leg-press-calf-raise.gif" }] },
+        { sets: "3 × 6–10", muscle: "Ön bacak · Kalça", cue: "Belin pedden kalkmadığı derinlikte kal; topuktan it.", parts: [{ label: "Hack Squat", file: "hack-squat.gif" }] },
+        { sets: "3 × 8–10", muscle: "Arka bacak · Kalça", cue: "Kalçayı geriye iterek esnemeyi al; sırt düzlüğünü koru.", parts: [{ label: "Barbell Romanian Deadlift", file: "barbell-romanian-deadlift.gif" }] },
+        { sets: "3 × 10–12", muscle: "Quadriceps · Kalça", cue: "Dizleri sert kilitlemeden akıcı tempoda çalış.", parts: [{ label: "Leg Press", file: "leg-press.gif" }] },
+        { sets: "3 × 10–15 / bacak", muscle: "Arka bacak", cue: "Kalçayı sabit tutup tek eklem diz fleksiyonu yap.", parts: [{ label: "Standing Leg Curl", file: "standing-leg-curl.gif" }] },
+        { sets: "2 × 12–15", muscle: "Ön bacak", cue: "Tepe noktada 1 sn tut; eksantrikte acele etme.", parts: [{ label: "Leg Extension", file: "leg-extension.gif" }] },
+        { sets: "4 × 10–15", muscle: "Baldır", cue: "En altta esne, yukarıda tam kasılma al.", parts: [{ label: "Leg Press Calf Raise", file: "leg-press-calf-raise.gif" }] },
         {
-          name: "Cable Crunch / Ab Crunch",
           sets: "3 × 12–15",
           muscle: "Karın",
           cue: "Kalçadan katlanmak yerine kaburgaları leğen kemiğine çek.",
-          gifs: [
-            { label: "Cable Crunch GIF", file: "cable-crunch.gif" },
-            { label: "Ab Crunch GIF", file: "Ab-crunch.gif" }
+          parts: [
+            { label: "Cable Crunch", file: "cable-crunch.gif" },
+            { label: "Ab Crunch", file: "Ab-crunch.gif" }
           ]
         }
       ],
       "Upper Opt.": [
-        { name: "Incline Chest Press Machine", sets: "2 × 10–12", muscle: "Üst göğüs", cue: "Frekans seti; temiz form ve RIR 1–2 ile bitir.", gifs: [{ label: "GIF", file: "incline-chest-press.gif" }] },
-        { name: "Lat Pulldown (Dar Nötr)", sets: "2 × 10–12", muscle: "Alt sırt / kanat", cue: "Dar nötr tutuşla dirsekleri aşağı-öne sür.", gifs: [{ label: "GIF", file: "lat-pulldown-close-neutral.gif" }] },
-        { name: "Seated Row Machine (Nötr)", sets: "2 × 10–12", muscle: "Sırt bütünlüğü", cue: "Avuç içleri birbirine bakacak şekilde kontrollü çek.", gifs: [{ label: "GIF", file: "seated-row-machine-neutral.gif" }] },
-        { name: "Machine Lateral Raise", sets: "3 × 12–20", muscle: "Yan omuz", cue: "Haftalık yan omuz hacmini güvenli şekilde tamamla.", gifs: [{ label: "GIF", file: "machine-lateral-rise.gif" }] },
-        { name: "Standing Cable Fly", sets: "2 × 12–15", muscle: "Göğüs", cue: "Kabloların açısına göre göğüste esneme ve sıkıştırma kur.", gifs: [{ label: "GIF", file: "standing-cable-fly.gif" }] },
-        { name: "Hammer Curl", sets: "3 × 10–12", muscle: "Brachialis · Ön kol", cue: "Nötr tutuşla kol kalınlığını ve dirsek dengesini destekle.", gifs: [{ label: "GIF", file: "hammer-curl.gif" }] },
-        { name: "Overhead Cable Triceps Extension", sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Dirsekleri sabit tutarak tam uzama al.", gifs: [{ label: "GIF", file: "overhead-cable-triceps-extension.gif" }] },
+        { sets: "2 × 10–12", muscle: "Üst göğüs", cue: "Frekans seti; temiz form ve RIR 1–2 ile bitir.", parts: [{ label: "Incline Chest Press Machine", file: "incline-chest-press.gif" }] },
+        { sets: "2 × 10–12", muscle: "Alt sırt / kanat", cue: "Dar nötr tutuşla dirsekleri aşağı-öne sür.", parts: [{ label: "Lat Pulldown (Dar Nötr)", file: "lat-pulldown-close-neutral.gif" }] },
+        { sets: "2 × 10–12", muscle: "Sırt bütünlüğü", cue: "Avuç içleri birbirine bakacak şekilde kontrollü çek.", parts: [{ label: "Seated Row Machine (Nötr)", file: "seated-row-machine-neutral.gif" }] },
+        { sets: "3 × 12–20", muscle: "Yan omuz", cue: "Haftalık yan omuz hacmini güvenli şekilde tamamla.", parts: [{ label: "Machine Lateral Raise", file: "machine-lateral-rise.gif" }] },
+        { sets: "2 × 12–15", muscle: "Göğüs", cue: "Kabloların açısına göre göğüste esneme ve sıkıştırma kur.", parts: [{ label: "Standing Cable Fly", file: "standing-cable-fly.gif" }] },
+        { sets: "3 × 10–12", muscle: "Brachialis · Ön kol", cue: "Nötr tutuşla kol kalınlığını ve dirsek dengesini destekle.", parts: [{ label: "Hammer Curl", file: "hammer-curl.gif" }] },
+        { sets: "2 × 12–15", muscle: "Triceps (uzun baş)", cue: "Dirsekleri sabit tutarak tam uzama al.", parts: [{ label: "Overhead Cable Triceps Extension", file: "overhead-cable-triceps-extension.gif" }] },
         {
-          name: "Hanging Knee Raise / Cable Crunch",
           sets: "3 × 12–15",
           muscle: "Karın",
           cue: "Gövdeyi yuvarlayarak çalış; ivme kullanma.",
-          gifs: [
-            { label: "Hanging Knee Raise GIF", file: "hanging-knee-raise.gif" },
-            { label: "Cable Crunch GIF", file: "cable-crunch.gif" }
+          parts: [
+            { label: "Hanging Knee Raise", file: "hanging-knee-raise.gif" },
+            { label: "Cable Crunch", file: "cable-crunch.gif" }
           ]
         }
       ]
@@ -355,27 +353,27 @@
     const viewerImgEl = document.getElementById("viewer-img");
     const backBtnEl = document.getElementById("back-btn");
 
-    function openGif(item, gif) {
+    function openGif(item, part) {
       tableViewEl.style.display = "none";
-      viewerTitleEl.textContent = `${item.name} · ${gif.label} · ${item.sets}`;
+      viewerTitleEl.textContent = `${part.label} · ${item.sets}`;
       viewerMuscleEl.textContent = item.muscle;
       viewerCueEl.textContent = item.cue;
 
       let dirIndex = 0;
       const tryNextPath = () => {
         if (dirIndex >= CANDIDATE_DIRS.length) {
-          viewerPathEl.textContent = `GIF bulunamadı: ${gif.file} (kök ve gifs/ denendi)`;
+          viewerPathEl.textContent = `GIF bulunamadı: ${part.file} (kök ve gifs/ denendi)`;
           viewerImgEl.removeAttribute("src");
           return;
         }
-        const path = CANDIDATE_DIRS[dirIndex] + gif.file;
+        const path = CANDIDATE_DIRS[dirIndex] + part.file;
         dirIndex += 1;
         viewerPathEl.textContent = `Kaynak: ${path}`;
         viewerImgEl.src = path;
       };
 
       viewerImgEl.onerror = tryNextPath;
-      viewerImgEl.alt = `${item.name} - ${gif.label}`;
+      viewerImgEl.alt = part.label;
       viewerEl.classList.add("open");
       tryNextPath();
     }
@@ -412,17 +410,21 @@
 
         const title = document.createElement("div");
         title.className = "move-title";
-        title.textContent = item.name;
 
-        const linksWrap = document.createElement("div");
-        linksWrap.className = "gif-links";
-        item.gifs.forEach((gif) => {
+        item.parts.forEach((part, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement("span");
+            sep.className = "sep";
+            sep.textContent = "/";
+            title.appendChild(sep);
+          }
+
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "gif-link";
-          btn.textContent = gif.label;
-          btn.addEventListener("click", () => openGif(item, gif));
-          linksWrap.appendChild(btn);
+          btn.className = "move-link";
+          btn.textContent = part.label;
+          btn.addEventListener("click", () => openGif(item, part));
+          title.appendChild(btn);
         });
 
         const muscle = document.createElement("div");
@@ -433,7 +435,7 @@
         cue.className = "cue";
         cue.textContent = item.cue;
 
-        tdMain.append(title, linksWrap, muscle, cue);
+        tdMain.append(title, muscle, cue);
 
         const tdSets = document.createElement("td");
         tdSets.className = "sets-col";
